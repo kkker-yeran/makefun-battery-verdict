@@ -1,55 +1,52 @@
 #!/usr/bin/env python3
-"""Write a phone battery's 3% verdict (25 words or fewer) to /output/entry.txt."""
+"""Battery verdict entry writer."""
 
 import argparse
 import os
 import sys
+from pathlib import Path
 
 ENTRY = "I'm at 3% because you filmed soup, stalked your ex, ignored four chargers, and called this a personality. Charge me or bury us both."
-DEFAULT_OUTPUT_PATH = "/output/entry.txt"
-MAX_WORDS = 25
 
 
-def validate_entry(text):
+def validate(text: str) -> str:
     if not text or not text.strip():
         raise ValueError("entry must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
     if text != text.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
-    if "\n" in text or "\r" in text or "\t" in text:
-        raise ValueError("entry must be a single line")
+    if "\t" in text:
+        raise ValueError("entry must not contain tab characters")
     if "  " in text:
         raise ValueError("entry must not contain double spaces")
     words = text.split()
-    if len(words) > MAX_WORDS:
-        raise ValueError(f"entry must be at most {MAX_WORDS} words, got {len(words)}")
+    if len(words) > 25:
+        raise ValueError("entry must be at most 25 words")
     return text
 
 
-def write_entry(path, text):
-    parent = os.path.dirname(os.path.abspath(path))
-    os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+def write_entry(output: str | Path, text: str = ENTRY) -> Path:
+    validated = validate(text)
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(validated + "\n", encoding="utf-8")
     os.chmod(path, 0o644)
+    return path
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description="Write a phone battery's 3% verdict."
-    )
-    parser.add_argument("--output", default=DEFAULT_OUTPUT_PATH)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Write the battery verdict entry.")
+    parser.add_argument("--output", default="/output/entry.txt", help="Output file path")
     args = parser.parse_args(argv)
     try:
-        text = validate_entry(ENTRY)
-        write_entry(args.output, text)
-    except Exception as exc:
-        print(f"error: failed to write entry to {args.output}: {exc}", file=sys.stderr)
+        path = write_entry(args.output, ENTRY)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(
-        f"wrote {len(text.split())} words ({len(text)} characters) to {args.output}"
-    )
+    print(f"entry: {len(ENTRY.split())} words -> {path}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
