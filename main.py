@@ -15,8 +15,10 @@ def validate_entry(text):
         raise ValueError("entry must not be empty")
     if text != text.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
-    if "\n" in text or "\r" in text:
+    if "\n" in text or "\r" in text or "\t" in text:
         raise ValueError("entry must be a single line")
+    if "  " in text:
+        raise ValueError("entry must not contain double spaces")
     words = text.split()
     if len(words) > MAX_WORDS:
         raise ValueError(f"entry must be at most {MAX_WORDS} words, got {len(words)}")
