@@ -5,7 +5,7 @@ import argparse
 import os
 import sys
 
-ENTRY = "At 3%, I'm dying so you could film soup, stalk your ex, and walk past four chargers like they were decorative."
+ENTRY = "I'm at 3% because you filmed soup, stalked your ex, ignored four chargers, and called this a personality. Charge me or bury us both."
 DEFAULT_OUTPUT_PATH = "/output/entry.txt"
 MAX_WORDS = 25
 
